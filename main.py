@@ -17,13 +17,6 @@ PERSONAS = [
         "documento": "24470091",
         "unidad": "Unidad 11, PIÑERO",
         "menores": "0"
-    },
-    {
-        "nombre": "Maria Cristina",
-        "apellido": "Urruti",
-        "documento": "13966015",
-        "unidad": "Unidad 11, PIÑERO",
-        "menores": "0"
     }
 ]
 

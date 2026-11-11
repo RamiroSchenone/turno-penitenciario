@@ -1,0 +1,42 @@
+name: Diagnostico conectividad
+
+# Solo verifica si el runner puede llegar al sitio de turnos. No carga ni envía el formulario.
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnostico:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+
+    steps:
+      - name: Version del sistema
+        run: cat /etc/os-release | head -3
+
+      - name: IP publica y pais del runner
+        continue-on-error: true
+        run: curl -s --max-time 10 https://ipinfo.io/json
+
+      - name: DNS
+        continue-on-error: true
+        run: getent ahosts www.santafe.gob.ar
+
+      - name: Conexion TCP al puerto 443
+        continue-on-error: true
+        run: timeout 15 bash -c '</dev/tcp/www.santafe.gob.ar/443' && echo "TCP OK" || echo "TCP FALLO"
+
+      - name: HTTPS via IPv4
+        continue-on-error: true
+        run: curl -4 -sS -o /dev/null --max-time 30 -w "HTTP %{http_code} en %{time_total}s (ip %{remote_ip})\n" https://www.santafe.gob.ar/seturnosweb/
+
+      - name: HTTPS via IPv6
+        continue-on-error: true
+        run: curl -6 -sS -o /dev/null --max-time 30 -w "HTTP %{http_code} en %{time_total}s (ip %{remote_ip})\n" https://www.santafe.gob.ar/seturnosweb/
+
+      - name: Control - sitio argentino de otro dominio
+        continue-on-error: true
+        run: curl -sS -o /dev/null --max-time 30 -w "HTTP %{http_code} en %{time_total}s\n" https://www.argentina.gob.ar/
